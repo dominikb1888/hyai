@@ -9,7 +9,7 @@ https://bigthink.com/the-past/ancient-ai/
 
 https://www.coursera.org/articles/history-of-ai
 https://www.ibm.com/think/topics/history-of-artificial-intelligence
-
+https://technical.ly/software-development/ai-history-humanlike-machines-in-1958/
 
 
 # History of Organization
