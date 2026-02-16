@@ -3,56 +3,60 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>The Forking Paths: Hypertext & AI Workshop</title>
-
-    <!-- SEO & Social Sharing -->
-    <meta name="description" content="An interactive timeline exploring the parallel histories of Hypertext and Artificial Intelligence.">
-    <meta property="og:title" content="The Forking Paths">
-    <meta property="og:description" content="A narrative-driven workshop for students of digital history.">
+    <title>The Nexus Architect: Google Sheets Sync</title>
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;1,9..144,400&display=swap" rel="stylesheet">
 
-    <!--
-        Application Structure Plan:
-        1. index.html: The primary entry point for GitHub Pages.
-        2. Deployment Overlay: A toggleable guide explaining how to host this on GitHub.
-        3. Persistence: Uses localStorage to remember the Sheet ID across sessions on the live URL.
-        4. Performance: All libraries loaded via CDN for zero-config deployment.
+    <!-- Chosen Palette: Scholarly Deep Archive
+        Nexus: Orange-600
+        Hypertext: Slate-900
+        AI: Teal-700
     -->
 
     <style>
         :root { scroll-behavior: smooth; }
-        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
-        h1, h2, h3, .era-title { font-family: 'Fraunces', serif; }
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; color: #1e293b; }
+        h1, h2, h3, .nexus-title { font-family: 'Fraunces', serif; }
 
         .timeline-spine {
             position: absolute; left: 50%; transform: translateX(-50%);
             width: 2px; height: 100%; background: #e2e8f0; z-index: 0;
         }
 
-        .era-header { padding: 100px 20px; text-align: center; position: relative; }
-        .era-manifesto {
-            max-width: 800px; margin: 0 auto; background: rgba(255, 255, 255, 0.85);
-            backdrop-filter: blur(12px); padding: 3rem; border-radius: 2.5rem;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.08); border: 1px solid white;
+        .nexus-marker {
+            position: absolute; left: 50%; transform: translate(-50%, -50%);
+            width: 40px; height: 40px; background: #ea580c; border: 4px solid #fff;
+            border-radius: 50%; z-index: 30; box-shadow: 0 0 15px rgba(234, 88, 12, 0.3);
+            display: flex; align-items: center; justify-content: center; color: white;
+            font-size: 1.2rem;
         }
 
-        .year-node {
-            width: 70px; height: 70px; background: #fff; border: 4px solid #fff;
-            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); border-radius: 50%;
-            display: flex; align-items: center; justify-content: center;
-            font-weight: 800; z-index: 10; margin: 0 auto; font-family: 'Fraunces', serif;
+        .nexus-card {
+            grid-column: span 3;
+            background: linear-gradient(135deg, #ffffff 0%, #fff7ed 100%);
+            border: 2px solid #fed7aa;
+            margin: 2rem 0;
+            padding: 3rem;
+            border-radius: 2.5rem;
+            position: relative;
+            z-index: 20;
+            text-align: center;
+            box-shadow: 0 20px 25px -5px rgba(234, 88, 12, 0.1);
+            transition: transform 0.3s ease;
         }
+        .nexus-card:hover { transform: scale(1.01); }
 
         .stream-card {
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            cursor: pointer; background: white; border-radius: 1.5rem;
+            background: white; border-radius: 1.5rem;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(0,0,0,0.05);
+            cursor: pointer;
         }
-        .stream-card:hover { transform: scale(1.03) translateY(-8px); box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.15); }
+        .stream-card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px -10px rgba(0,0,0,0.1); }
 
-        /* Era Theming */
+        /* Era Color Logic */
         .era-foundations { background-color: #fffbeb; }
         .era-divergence { background-color: #f1f5f9; }
         .era-connected { background-color: #f0f9ff; }
@@ -60,130 +64,89 @@
 
         @media (max-width: 1024px) {
             .timeline-spine { left: 40px; }
-            .year-node { margin-left: 5px; width: 60px; height: 60px; }
+            .nexus-marker { left: 40px; }
             .timeline-row { grid-template-columns: 1fr !important; padding-left: 80px; }
-            .timeline-row > div:nth-child(1) { order: 2; }
-            .timeline-row > div:nth-child(2) { order: 1; margin-bottom: 1.5rem; }
-        }
-
-        .github-badge {
-            background: #24292e; color: white; padding: 4px 12px; border-radius: 99px;
-            font-size: 10px; font-weight: bold; display: flex; align-items: center; gap: 6px;
+            .nexus-card { grid-column: span 1; text-align: left; padding: 2rem; border-radius: 1.5rem; }
         }
     </style>
 </head>
-<body class="text-slate-900">
+<body>
 
-    <!-- Deployment & Control Header -->
-    <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-[100] px-6 py-4">
+    <!-- Sync Header -->
+    <header class="bg-white/90 backdrop-blur-md border-b border-slate-200 sticky top-0 z-[100] px-6 py-4 shadow-sm">
         <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
             <div class="flex items-center gap-3">
-                <div class="w-10 h-10 bg-slate-900 text-white rounded-xl flex items-center justify-center font-bold text-xl italic shadow-lg">F</div>
+                <div class="w-10 h-10 bg-orange-600 text-white rounded-xl flex items-center justify-center font-bold text-xl shadow-lg">N</div>
                 <div>
-                    <h1 class="text-xl font-bold leading-none tracking-tight">The Forking Paths</h1>
-                    <div class="flex items-center gap-2 mt-1">
-                        <span class="text-[10px] uppercase tracking-widest font-black text-slate-400">Live Workshop Engine</span>
-                        <div class="github-badge">GitHub Pages</div>
-                    </div>
+                    <h1 class="text-xl font-bold leading-none">The Nexus Engine</h1>
+                    <p class="text-[10px] uppercase tracking-widest font-black text-slate-400">Data-Driven Intersections</p>
                 </div>
             </div>
-
-            <div class="flex items-center gap-2">
-                <div class="relative group">
-                    <input id="sheet-id-input" type="text" placeholder="Enter Google Sheet ID..."
-                        class="bg-slate-50 border border-slate-200 rounded-full px-5 py-2 text-xs w-64 focus:ring-2 focus:ring-slate-900 focus:outline-none transition-all shadow-inner">
-                    <div class="absolute right-2 top-1/2 -translate-y-1/2 flex gap-1">
-                        <button onclick="app.sync()" class="bg-slate-900 text-white px-4 py-1.5 rounded-full text-[10px] font-bold hover:bg-slate-800 transition-all">Sync</button>
-                    </div>
-                </div>
-                <button onclick="app.toggleHelp()" class="p-2 text-slate-400 hover:text-slate-900 transition-colors">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-                </button>
+            <div class="flex items-center gap-3">
+                <!-- <input id="sheet-id-input" type="text" placeholder="Google Sheet ID..." -->
+                <!--     class="bg-slate-50 border border-slate-200 rounded-full px-4 py-2 text-xs w-64 focus:ring-2 focus:ring-orange-500 focus:outline-none transition-all"> -->
+                <!-- <button onclick="app.sync()" class="bg-slate-900 text-white px-6 py-2 rounded-full text-xs font-bold hover:bg-slate-800 transition-all shadow-md"> -->
+                <!--     Sync Spreadsheet -->
+                <!-- </button> -->
             </div>
         </div>
     </header>
 
-    <main id="main-content">
-        <!-- Landing Section -->
-        <section id="welcome" class="max-w-4xl mx-auto py-24 px-6 text-center animate-fade-in">
-            <h2 class="text-6xl md:text-8xl font-bold text-slate-900 mb-8 tracking-tighter">Two streams, <br>one ocean.</h2>
-            <p class="text-xl text-slate-600 leading-relaxed mb-12 max-w-2xl mx-auto">
-                A narrative curriculum exploring the history of Hypertext and Artificial Intelligence.
-                Sync your data from Google Sheets to begin the workshop.
+    <main class="max-w-6xl mx-auto px-4 py-12">
+
+        <!-- Welcome / State -->
+        <div id="welcome-msg" class="text-center py-20 animate-fade-in">
+            <h2 class="text-6xl font-bold text-slate-900 mb-6 tracking-tight">The Crossroads of History.</h2>
+            <p class="text-xl text-slate-600 max-w-2xl mx-auto mb-10">
+                Sync your Google Sheet to visualize the intersections where Hypertext architecture met AI cognition.
             </p>
-            <div class="flex flex-col md:flex-row justify-center items-center gap-6">
-                <button onclick="app.loadDemo()" class="group px-10 py-5 bg-slate-900 text-white rounded-2xl shadow-xl hover:bg-slate-800 transition-all font-bold flex items-center gap-3">
-                    Start Demo Curriculum
-                    <svg class="group-hover:translate-x-1 transition-transform" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-                </button>
-                <button onclick="app.toggleHelp()" class="text-slate-500 hover:text-slate-900 font-semibold underline underline-offset-4">Setup Instructions</button>
+            <div class="flex justify-center gap-4">
+                <button onclick="app.loadDemo()" class="px-8 py-3 bg-white border border-slate-200 rounded-2xl font-bold shadow-sm hover:shadow-md transition-all">Load Master Demo</button>
             </div>
-        </section>
+        </div>
 
         <!-- Timeline -->
         <div id="timeline-container" class="relative hidden">
             <div class="timeline-spine"></div>
             <div id="timeline-content"></div>
         </div>
+
+        <!-- Loader -->
+        <div id="loader" class="hidden py-20 flex flex-col items-center">
+            <div class="w-12 h-12 border-4 border-orange-200 border-t-orange-600 rounded-full animate-spin"></div>
+            <p class="mt-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Parsing Spreadsheet...</p>
+        </div>
+
     </main>
 
-    <!-- HELP OVERLAY -->
-    <div id="help-modal" class="fixed inset-0 bg-slate-900/40 backdrop-blur-md z-[300] hidden items-center justify-center p-4">
-        <div class="bg-white max-w-2xl w-full rounded-3xl shadow-2xl p-10 relative">
-            <button onclick="app.toggleHelp()" class="absolute top-6 right-6 text-slate-300 hover:text-slate-900 text-3xl">&times;</button>
-            <h3 class="text-3xl font-bold mb-6">Deployment Guide</h3>
-            <div class="space-y-6 text-slate-600 text-sm">
-                <div class="flex gap-4">
-                    <div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center font-bold text-slate-900 shrink-0">1</div>
-                    <p><strong>GitHub Pages:</strong> Push this <code>index.html</code> to a new repository. Go to <strong>Settings > Pages</strong> and set the source to your main branch.</p>
+    <!-- Modal -->
+    <div id="modal" class="fixed inset-0 bg-slate-900/95 backdrop-blur-xl z-[200] hidden items-center justify-center p-4">
+        <div class="bg-white w-full max-w-5xl rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in duration-300">
+            <div id="modal-accent" class="h-2 w-full"></div>
+            <div class="grid grid-cols-1 md:grid-cols-2">
+                <div class="p-10 bg-slate-50 border-r border-slate-100">
+                    <div id="modal-meta" class="text-[10px] font-black uppercase tracking-widest mb-4"></div>
+                    <h2 id="modal-title" class="text-4xl font-bold text-slate-900 mb-6"></h2>
+                    <div id="modal-story" class="text-slate-600 leading-relaxed text-lg space-y-4"></div>
                 </div>
-                <div class="flex gap-4">
-                    <div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center font-bold text-slate-900 shrink-0">2</div>
-                    <p><strong>Google Sheet:</strong> Create a sheet with headers: <code>Year, Stream, Era, Icon, Protagonist, Title, Description, Story, Lesson, Practical</code>.</p>
-                </div>
-                <div class="flex gap-4">
-                    <div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center font-bold text-slate-900 shrink-0">3</div>
-                    <p><strong>Share:</strong> Click 'Share' in Google Sheets and set access to <strong>'Anyone with the link can view'</strong>.</p>
-                </div>
-                <div class="flex gap-4">
-                    <div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center font-bold text-slate-900 shrink-0">4</div>
-                    <p><strong>Sync:</strong> Paste the Sheet ID (found in the URL) into the header of this app. It will save automatically for this deployment!</p>
-                </div>
-            </div>
-            <button onclick="app.toggleHelp()" class="mt-8 w-full py-4 bg-slate-100 rounded-xl font-bold hover:bg-slate-200 transition-colors">Got it!</button>
-        </div>
-    </div>
-
-    <!-- STORY CHAPTER MODAL -->
-    <div id="modal" class="fixed inset-0 bg-slate-900/95 backdrop-blur-2xl z-[200] hidden overflow-y-auto">
-        <div class="min-h-screen flex items-center justify-center p-4 md:p-12">
-            <div class="bg-white w-full max-w-6xl rounded-3xl shadow-2xl overflow-hidden relative">
-                <button onclick="app.closeModal()" class="absolute top-8 right-8 text-slate-300 hover:text-slate-900 text-4xl font-light">&times;</button>
-                <div class="grid grid-cols-1 lg:grid-cols-2 min-h-[600px]">
-                    <div class="p-10 md:p-16 bg-slate-50 border-r border-slate-100">
-                        <div id="modal-tag" class="text-xs font-black uppercase tracking-widest text-orange-600 mb-6"></div>
-                        <div id="modal-head" class="mb-10"></div>
-                        <div id="modal-story" class="text-slate-700 leading-relaxed text-xl space-y-6"></div>
+                <div class="p-10">
+                    <div class="mb-10">
+                        <h4 class="text-xs font-black uppercase tracking-widest text-slate-400 mb-4">Convergence Insight</h4>
+                        <div id="modal-lesson" class="text-slate-800 font-medium italic border-l-4 border-orange-500 pl-6 py-2 text-lg"></div>
                     </div>
-                    <div class="p-10 md:p-16 flex flex-col">
-                        <div class="mb-12">
-                            <h4 class="text-xs font-black uppercase tracking-widest text-slate-400 mb-6 flex items-center gap-2">
-                                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
-                                Lecture Insight
-                            </h4>
-                            <div id="modal-lesson" class="text-slate-800 text-lg font-medium italic border-l-4 border-slate-900 pl-6"></div>
-                        </div>
-                        <div class="bg-indigo-50 p-10 rounded-3xl border border-indigo-100 flex-grow">
-                            <h4 class="text-xs font-black uppercase tracking-widest text-indigo-400 mb-6">Practical Lab Activity</h4>
-                            <div id="modal-practical" class="text-slate-700 text-lg space-y-4"></div>
-                        </div>
-                        <div class="mt-12 flex items-center gap-6">
-                            <div id="modal-avatar" class="w-16 h-16 bg-white rounded-full flex items-center justify-center text-3xl shadow-md border border-slate-100"></div>
+                    <div class="bg-orange-50 p-8 rounded-2xl border border-orange-100">
+                        <h4 class="text-xs font-black uppercase tracking-widest text-orange-600 mb-4">Workshop Practical</h4>
+                        <div id="modal-practical" class="text-slate-700 leading-relaxed"></div>
+                    </div>
+                    <div class="mt-10 flex items-center justify-between">
+                        <div class="flex items-center gap-4">
+                            <div id="modal-avatar" class="w-14 h-14 bg-white rounded-full flex items-center justify-center text-3xl shadow-sm border border-slate-100"></div>
                             <div>
-                                <p class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">Protagonist</p>
-                                <p id="modal-protagonist" class="text-xl font-bold text-slate-900"></p>
+                                <p class="text-[10px] font-black text-slate-400 uppercase">Key Protagonist</p>
+                                <p id="modal-protagonist" class="font-bold text-slate-900 text-lg"></p>
                             </div>
                         </div>
+                        <button onclick="app.closeModal()" class="bg-slate-900 text-white px-8 py-3 rounded-xl font-bold shadow-lg hover:bg-slate-800 transition-all">Close</button>
                     </div>
                 </div>
             </div>
@@ -191,33 +154,38 @@
     </div>
 
     <script>
-        const eraNarratives = {
-            'Foundations': { title: "The Age of Dreams", manifesto: "1945—1965: Post-war thinkers imagined a digital future split between augmenting human memory (Bush) and replicating human mind (Turing)." },
-            'Divergence': { title: "The Architecture of Control", manifesto: "1966—1988: Hypertext became a tool for work (Engelbart), while AI hit its first 'Winter' as logic-based systems struggled with reality." },
-            'Connected': { title: "The Blue Horizon", manifesto: "1989—2016: The Web standardizes global links, while neural networks silently grow in power through data and compute." },
-            'Agentic': { title: "The Synthetic Convergence", manifesto: "2017—Present: AI Agents begin to navigate the web autonomously. The brain and the library finally become one." }
-        };
-
         const app = {
             data: [],
 
             async sync() {
-                const id = document.getElementById('sheet-id-input').value.trim();
-                if (!id) return;
+                // const id = document.getElementById('sheet-id-input').value.trim();
+                // (!id) return;
+                const id = "1hWO6USieDl7hvy9BqckNPB8mDLDddX8go4ol2nEDouU";
+
+                document.getElementById('welcome-msg').classList.add('hidden');
+                document.getElementById('loader').classList.remove('hidden');
+                document.getElementById('timeline-container').classList.add('hidden');
+
                 const url = `https://docs.google.com/spreadsheets/d/${id}/gviz/tq?tqx=out:csv`;
+
                 try {
                     const response = await fetch(url);
                     const csv = await response.text();
                     this.data = this.parseCSV(csv);
-                    localStorage.setItem('gh_workshop_id', id);
+                    localStorage.setItem('nexus_sheet_id', id);
                     this.render();
-                } catch (e) { alert("Fetch failed. Is your sheet public?"); }
+                } catch (e) {
+                    alert("Error fetching sheet. Check if it is set to 'Anyone with link can view'.");
+                    document.getElementById('welcome-msg').classList.remove('hidden');
+                    document.getElementById('loader').classList.add('hidden');
+                }
             },
 
             parseCSV(csv) {
                 const lines = csv.split('\n');
                 const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, '').toLowerCase());
                 return lines.slice(1).map(line => {
+                    // Handles comma-within-quotes
                     const values = line.match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) || [];
                     const row = {};
                     headers.forEach((h, i) => {
@@ -230,71 +198,123 @@
             render() {
                 const root = document.getElementById('timeline-content');
                 root.innerHTML = '';
-                document.getElementById('welcome').classList.add('hidden');
+                document.getElementById('loader').classList.add('hidden');
                 document.getElementById('timeline-container').classList.remove('hidden');
 
                 const sorted = this.data.sort((a, b) => parseInt(a.year) - parseInt(b.year));
                 let currentEra = '';
-                let eraSection = null;
+                let eraWrapper = null;
 
                 sorted.forEach((row, idx) => {
                     if (row.era !== currentEra) {
                         currentEra = row.era;
-                        const meta = eraNarratives[currentEra] || { title: currentEra, manifesto: 'Historical period overview...' };
-                        const header = document.createElement('div');
-                        header.className = `era-header era-${currentEra.toLowerCase()}`;
-                        header.innerHTML = `<div class="era-manifesto"><h2 class="text-5xl font-bold mb-4">${meta.title}</h2><p class="text-slate-600 leading-relaxed text-lg">${meta.manifesto}</p></div>`;
-                        root.appendChild(header);
-                        eraSection = document.createElement('div');
-                        eraSection.className = `era-${currentEra.toLowerCase()} pb-24 relative`;
-                        root.appendChild(eraSection);
+                        eraWrapper = document.createElement('section');
+                        eraWrapper.className = `era-${currentEra.toLowerCase()} p-12 mb-20 rounded-[3rem] relative transition-colors duration-700`;
+                        eraWrapper.innerHTML = `<h3 class="text-center font-black text-slate-300 uppercase tracking-widest mb-16">${currentEra} ERA</h3>`;
+                        root.appendChild(eraWrapper);
                     }
-                    const rowEl = document.createElement('div');
-                    rowEl.className = 'timeline-row max-w-6xl mx-auto grid grid-cols-[1fr_120px_1fr] items-center mb-16 relative z-10';
-                    const cardHTML = `<div class="stream-card p-8 border-l-8 ${row.stream.toLowerCase() === 'hypertext' ? 'border-slate-900' : 'border-teal-500'}" onclick="app.showModal(${idx})"><div class="flex items-center gap-4 mb-4"><span class="text-3xl">${row.icon}</span><div><h4 class="font-bold text-slate-900 text-lg">${row.protagonist}</h4><p class="text-xs font-black uppercase text-orange-600 tracking-widest">${row.title}</p></div></div><p class="text-slate-500 leading-relaxed">${row.description}</p></div>`;
-                    rowEl.innerHTML = row.stream.toLowerCase() === 'hypertext' ? `${cardHTML}<div class="year-node">${row.year}</div><div></div>` : `<div></div><div class="year-node">${row.year}</div>${cardHTML}`;
-                    eraSection.appendChild(rowEl);
+
+                    const isNexus = row.stream.toLowerCase() === 'nexus' || row.stream.toLowerCase() === 'both';
+
+                    if (isNexus) {
+                        this.renderNexusItem(eraWrapper, row, idx);
+                    } else {
+                        this.renderStreamItem(eraWrapper, row, idx);
+                    }
                 });
-                window.scrollTo(0, 0);
             },
 
-            loadDemo() {
-                this.data = [
-                    { year: '1945', stream: 'Hypertext', era: 'Foundations', icon: '👴', protagonist: 'Vannevar Bush', title: 'As We May Think', description: 'Proposed the Memex.', story: 'Vannevar Bush, coordinator of US science during WWII, feared the deluge of research. He imagined the Memex: a desk that stores books and links them associatively, mirroring the human mind.', lesson: 'From hierarchies to associations.', practical: 'Draw a physical trail of index cards.' },
-                    { year: '1950', stream: 'AI', era: 'Foundations', icon: '🍏', protagonist: 'Alan Turing', title: 'The Turing Test', description: 'Proposed the Imitation Game.', story: 'Turing asked: "Can machines think?" To solve it, he proposed a game where a human judges two hidden entities. If the machine mimics the human successfully, we must grant it intelligence.', lesson: 'The behavioral definition of mind.', practical: 'Conduct a silent Turing Test via chat.' },
-                    { year: '1968', stream: 'Hypertext', era: 'Divergence', icon: '🖱️', protagonist: 'Doug Engelbart', title: 'The Mother of All Demos', description: 'Showcased the future of UX.', story: 'In a 90-minute demo, Engelbart showed the mouse, video conferencing, and hypertext. He didn\'t want to replace humans, but to give them a "bicycle for the mind."', lesson: 'The ideology of augmentation.', practical: 'Identify 5 features in the demo we still use.' },
-                    { year: '1989', stream: 'Hypertext', era: 'Connected', icon: '🌐', protagonist: 'Tim Berners-Lee', title: 'World Wide Web', description: 'The simple, global graph.', story: 'Tim simplified the complex academic hypertext systems of the 80s into the WWW. By allowing broken links (404s), he sacrificed perfection for infinite scale.', lesson: 'Why simplicity beats elegance in networks.', practical: 'Draft a raw HTML anchor tag manually.' },
-                    { year: '2024', stream: 'AI', era: 'Agentic', icon: '🚀', protagonist: 'The Agents', title: 'The Great Synthesis', description: 'Autonomy in the digital ocean.', story: 'Modern AI agents can plan, use browser tools, and navigate links. The "Emergent" mind (AI) is now the primary user of the "Architected" world (The Web).', lesson: 'Agentic loops: Plan, Act, Observe.', practical: 'Design a multi-step workflow for an AI agent.' }
-                ];
-                this.render();
+            renderNexusItem(parent, row, idx) {
+                const item = document.createElement('div');
+                item.className = 'relative flex flex-col items-center py-10';
+                item.innerHTML = `
+                    <div class="nexus-marker">✦</div>
+                    <div class="nexus-card w-full" onclick="app.showModal(${idx})">
+                        <div class="text-[10px] font-black text-orange-600 uppercase tracking-[0.2em] mb-3">${row.year} — HISTORICAL NEXUS</div>
+                        <h4 class="nexus-title text-4xl font-bold text-slate-900 mb-6">${row.title}</h4>
+                        <p class="text-slate-600 text-lg max-w-2xl mx-auto leading-relaxed mb-8">${row.description}</p>
+                        <div class="flex justify-center items-center gap-4 pt-4 border-t border-orange-100">
+                            <span class="text-4xl">${row.icon}</span>
+                            <div class="text-left">
+                                <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest">Shared Protagonist</p>
+                                <p class="font-bold text-slate-900">${row.protagonist}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                parent.appendChild(item);
+            },
+
+            renderStreamItem(parent, row, idx) {
+                const item = document.createElement('div');
+                item.className = 'timeline-row grid grid-cols-[1fr_120px_1fr] items-center mb-16 relative z-10';
+
+                const card = `
+                    <div class="stream-card p-8 border-l-4 ${row.stream.toLowerCase() === 'hypertext' ? 'border-slate-800' : 'border-teal-600'}" onclick="app.showModal(${idx})">
+                        <div class="flex items-center gap-4 mb-4">
+                            <span class="text-3xl">${row.icon}</span>
+                            <div>
+                                <h4 class="font-bold text-slate-900">${row.protagonist}</h4>
+                                <p class="text-[10px] font-black text-orange-600 uppercase tracking-widest">${row.year} • ${row.title}</p>
+                            </div>
+                        </div>
+                        <p class="text-sm text-slate-500 leading-relaxed">${row.description}</p>
+                    </div>
+                `;
+
+                const node = `<div class="flex justify-center"><div class="w-14 h-14 bg-white border-2 border-slate-200 rounded-full flex items-center justify-center font-bold text-xs shadow-sm">${row.year}</div></div>`;
+
+                if (row.stream.toLowerCase() === 'hypertext') {
+                    item.innerHTML = `${card} ${node} <div></div>`;
+                } else {
+                    item.innerHTML = `<div></div> ${node} ${card}`;
+                }
+                parent.appendChild(item);
             },
 
             showModal(idx) {
                 const row = this.data[idx];
-                document.getElementById('modal-tag').innerText = `${row.year} — ${row.stream} — ${row.era}`;
-                document.getElementById('modal-head').innerHTML = `<h2 class="text-5xl font-bold text-slate-900 mb-2">${row.title}</h2><p class="text-xl text-slate-400 italic">Historical Deep Dive</p>`;
-                document.getElementById('modal-story').innerHTML = row.story || row.description;
-                document.getElementById('modal-lesson').innerText = row.lesson;
-                document.getElementById('modal-practical').innerText = row.practical;
+                const modal = document.getElementById('modal');
+                const isNexus = row.stream.toLowerCase() === 'nexus' || row.stream.toLowerCase() === 'both';
+
+                document.getElementById('modal-accent').style.backgroundColor = isNexus ? '#ea580c' : (row.stream.toLowerCase() === 'hypertext' ? '#1e293b' : '#0d9488');
+                document.getElementById('modal-meta').innerText = `${row.year} — ${row.stream} Stream — ${row.era} Era`;
+                document.getElementById('modal-title').innerText = row.title;
+                document.getElementById('modal-story').innerHTML = `<p>${row.story || row.description}</p>`;
+                document.getElementById('modal-lesson').innerText = row.lesson || "No convergence notes for this milestone.";
+                document.getElementById('modal-practical').innerText = row.practical || "No practical activity assigned.";
                 document.getElementById('modal-avatar').innerText = row.icon;
                 document.getElementById('modal-protagonist').innerText = row.protagonist;
-                document.getElementById('modal').classList.remove('hidden');
+
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
                 document.body.style.overflow = 'hidden';
             },
 
-            closeModal() { document.getElementById('modal').classList.add('hidden'); document.body.style.overflow = 'auto'; },
-            toggleHelp() { document.getElementById('help-modal').classList.toggle('hidden'); document.getElementById('help-modal').classList.toggle('flex'); },
+            closeModal() {
+                document.getElementById('modal').classList.add('hidden');
+                document.getElementById('modal').classList.remove('flex');
+                document.body.style.overflow = 'auto';
+            },
 
-            init() {
-                const saved = localStorage.getItem('gh_workshop_id');
-                if (saved) {
-                    document.getElementById('sheet-id-input').value = saved;
-                    this.sync();
-                }
+            loadDemo() {
+                this.data = [
+                    { year: 1945, stream: 'Nexus', era: 'Foundations', icon: '👴', protagonist: 'Vannevar Bush', title: 'The Memex Genesis', description: 'The common ancestor of all digital knowledge systems.', story: 'Bush imagined a desk that mimics the mind\'s associative powers. This became the blueprint for both Hypertext (links) and AI (associative memory).', lesson: 'Digital thought began as a hybrid of architecture and emergence.', practical: 'Map your research path using physical threads.' },
+                    { year: 1968, stream: 'Hypertext', era: 'Divergence', icon: '🖱️', protagonist: 'Doug Engelbart', title: 'The Mother of All Demos', description: 'Hypertext achieves its first complete architected form.', story: 'Engelbart showcased the mouse and live text linking. He prioritized human augmentation over machine replacement.', lesson: 'Augmenting human intelligence vs automating it.', practical: 'Identify modern UI elements in the 1968 demo video.' },
+                    { year: 2001, stream: 'Nexus', era: 'Connected', icon: '🕸️', protagonist: 'Tim Berners-Lee', title: 'The Semantic Web', description: 'Hypertext adopts AI logic to create a global knowledge graph.', story: 'The Semantic Web effort was the first formal bridge between the Web and AI "Ontologies."', lesson: 'Making the web machine-readable requires AI logic.', practical: 'Convert a simple sentence into a Subject-Predicate-Object triple.' },
+                    { year: 2024, stream: 'Nexus', era: 'Agentic', icon: '🚀', protagonist: 'The Agents', title: 'Agentic Convergence', description: 'The brain (AI) and the library (Web) are now inseparable.', story: 'Modern AI Agents use Hypertext structures to ground their probabilistic thoughts in verified facts (RAG).', lesson: 'Current AI cannot scale without the structured links of the past.', practical: 'Design an autonomous AI workflow for a complex research task.' }
+                ];
+                this.render();
             }
         };
 
-        window.onload = () => app.init();
+        window.onload = () => {
+            const saved = localStorage.getItem('nexus_sheet_id');
+            if (saved) {
+                document.getElementById('sheet-id-input').value = saved;
+                app.sync();
+            }
+        };
     </script>
 </body>
 </html>
